@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>OSDI-6 Testi (Türkçe)</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #fafafa;
+  margin: 40px;
+  color: #222;
+}
+.container {
+  max-width: 750px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+h1 {
+  text-align: center;
+  color: #004080;
+}
+.section {
+  margin-bottom: 25px;
+  background: #f6f8ff;
+  border-radius: 8px;
+  padding: 15px;
+}
+.section h2 {
+  font-size: 17px;
+  color: #003366;
+}
+label {
+  display: block;
+  margin-top: 10px;
+}
+select, input[type="text"] {
+  width: 100%;
+  padding: 6px;
+  margin-top: 5px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+button {
+  background-color: #0078D7;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-right: 10px;
+}
+button:hover { background-color: #005fa3; }
+.result {
+  margin-top: 20px;
+  font-weight: bold;
+  color: #004080;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>OSDI-6 Testi (Türkçe)</h1>
+
+<!-- HASTA BİLGİSİ -->
+<div class="section">
+  <label><b>Hasta Adı veya ID:</b>
+    <input type="text" id="patientName" placeholder="Hasta adını veya ID'yi giriniz">
+  </label>
+</div>
+
+<!-- BÖLÜM 1 -->
+<div class="section">
+  <h2>1️⃣ Günlük semptomlar</h2>
+  <label>Işık hassasiyeti:
+    <select id="q1">
+      <option value="">Seçiniz</option>
+      <option value="0">0 - Hiçbir zaman</option>
+      <option value="1">1 - Nadiren</option>
+      <option value="2">2 - Bazen</option>
+      <option value="3">3 - Sık sık</option>
+      <option value="4">4 - Her zaman</option>
+    </select>
+  </label>
+  <label>Bulanık görme:
+    <select id="q2">
+      <option value="">Seçiniz</option>
+      <option value="0">0 - Hiçbir zaman</option>
+      <option value="1">1 - Nadiren</option>
+      <option value="2">2 - Bazen</option>
+      <option value="3">3 - Sık sık</option>
+      <option value="4">4 - Her zaman</option>
+    </select>
+  </label>
+</div>
+
+<!-- BÖLÜM 2 -->
+<div class="section">
+  <h2>2️⃣ Görsel aktivitelerde kısıtlanma</h2>
+  <label>Gece araç kullanmak / araçta olmak:
+    <select id="q3">
+      <option value="">Seçiniz</option>
+      <option value="0">0 - Hiçbir zaman</option>
+      <option value="1">1 - Nadiren</option>
+      <option value="2">2 - Bazen</option>
+      <option value="3">3 - Sık sık</option>
+      <option value="4">4 - Her zaman</option>
+    </select>
+  </label>
+  <label>Televizyon izleme veya benzer aktiviteler:
+    <select id="q4">
+      <option value="">Seçiniz</option>
+      <option value="0">0 - Hiçbir zaman</option>
+      <option value="1">1 - Nadiren</option>
+      <option value="2">2 - Bazen</option>
+      <option value="3">3 - Sık sık</option>
+      <option value="4">4 - Her zaman</option>
+    </select>
+  </label>
+</div>
+
+<!-- BÖLÜM 3 -->
+<div class="section">
+  <h2>3️⃣ Ortamsal rahatsızlıklar</h2>
+  <label>Rüzgarlı hava koşulları:
+    <select id="q5">
+      <option value="">Seçiniz</option>
+      <option value="0">0 - Hiçbir zaman</option>
+      <option value="1">1 - Nadiren</option>
+      <option value="2">2 - Bazen</option>
+      <option value="3">3 - Sık sık</option>
+      <option value="4">4 - Her zaman</option>
+    </select>
+  </label>
+  <label>Düşük nemli ortamlar:
+    <select id="q6">
+      <option value="">Seçiniz</option>
+      <option value="0">0 - Hiçbir zaman</option>
+      <option value="1">1 - Nadiren</option>
+      <option value="2">2 - Bazen</option>
+      <option value="3">3 - Sık sık</option>
+      <option value="4">4 - Her zaman</option>
+    </select>
+  </label>
+</div>
+
+<button onclick="calculateScore()">Skoru Hesapla</button>
+<button onclick="downloadExcel()">Excel olarak indir</button>
+
+<div class="result" id="result"></div>
+</div>
+
+<script>
+function calculateScore() {
+  const patientName = document.getElementById("patientName").value.trim();
+  if (!patientName) {
+    alert("Lütfen hasta adını veya ID'yi giriniz.");
+    return;
+  }
+
+  const answers = [];
+  for (let i = 1; i <= 6; i++) {
+    const val = document.getElementById("q" + i).value;
+    if (val === "") {
+      alert("Lütfen tüm soruları yanıtlayınız.");
+      return;
+    }
+    answers.push(parseInt(val));
+  }
+
+  // Yeni hesaplama: direkt toplam
+  const totalScore = answers.reduce((a,b)=>a+b,0);
+  const diagnosis = totalScore >= 4 ? "Kuru Göz" : "Normal";
+
+  document.getElementById("result").innerText =
+    `Toplam Skor: ${totalScore} → ${diagnosis}`;
+
+  saveToLocal(patientName, totalScore, diagnosis);
+}
+
+function saveToLocal(patientName, totalScore, diagnosis) {
+  const record = {
+    Tarih: new Date().toLocaleString(),
+    Hasta: patientName,
+    Işık_Hassasiyeti: document.getElementById("q1").value,
+    Bulanık_Görme: document.getElementById("q2").value,
+    Gece_Araba: document.getElementById("q3").value,
+    TV_İzleme: document.getElementById("q4").value,
+    Rüzgarlı_Hava: document.getElementById("q5").value,
+    Düşük_Nem: document.getElementById("q6").value,
+    Toplam_Skor: totalScore,
+    Tanı: diagnosis
+  };
+
+  const existing = JSON.parse(localStorage.getItem("osdi6_data")) || [];
+  existing.push(record);
+  localStorage.setItem("osdi6_data", JSON.stringify(existing));
+}
+
+function downloadExcel() {
+  const data = JSON.parse(localStorage.getItem("osdi6_data")) || [];
+  if (data.length === 0) {
+    alert("Henüz kayıtlı veri yok.");
+    return;
+  }
+
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "OSDI6 Kayıtları");
+  XLSX.writeFile(wb, "OSDI6_kayitlari.xlsx");
+}
+</script>
+</body>
+</html>
